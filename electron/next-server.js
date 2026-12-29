@@ -13,11 +13,15 @@ console.log("[NextServer] DATABASE_PATH:", process.env.DATABASE_PATH);
 const serverScript = path.join(dir, "server.js");
 console.log("[NextServer] Uruchamiam serwer:", serverScript);
 
-// Uruchom server.js jako osobny proces Node.js (nie require)
-const serverProcess = spawn("node", [serverScript], {
+// Uruchom server.js jako osobny proces (nie require). Używamy binarki, w której
+// już działamy (process.execPath = Electron w trybie Node), a nie "node" z PATH:
+// aplikacja otwarta z Findera/Docka nie ma Node.js na PATH, a CineBridge nie
+// wymaga jego instalacji.
+const serverProcess = spawn(process.execPath, [serverScript], {
   cwd: path.dirname(serverScript),
   env: {
     ...process.env,
+    ELECTRON_RUN_AS_NODE: "1",
     PORT: String(port),
     HOSTNAME: "127.0.0.1",
     NODE_ENV: "production",
